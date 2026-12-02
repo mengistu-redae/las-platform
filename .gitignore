@@ -1,0 +1,22 @@
+# Backend (Maven)
+backend/target/
+
+# Runtime environment files: real values are local-only, never committed.
+# Only *.env.example files are tracked.
+.env
+*.env
+!*.env.example
+
+# Node (frontend has its own .gitignore too)
+node_modules/
+dist/
+
+# IDE / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# GeoServer / MinIO / Postgres local data volumes, if bind-mounted during dev
+infra/**/data/

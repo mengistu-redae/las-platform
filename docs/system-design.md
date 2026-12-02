@@ -1,6 +1,6 @@
 # Maichew LAS — System Design Proposal
 
-Version 0.8.1 · 2 December 2026
+Version 0.9 · 2 December 2026
 
 ## 1. Purpose and scope
 
@@ -33,12 +33,14 @@ The stack is open source end to end and runs on one on-premise server under Dock
 | Database | PostgreSQL 16 + PostGIS 3.4 | One database, several schemas |
 | Migrations | Flyway | Versioned SQL in each module |
 | Map services | GeoServer 2.x publishing OGC WMS / WFS / WMTS from PostGIS | Read-only to outside agencies |
-| Document storage | MinIO (S3-compatible), on the same server | Scanned deeds, photos, generated certificates |
+| Document storage | SeaweedFS (S3-compatible gateway), on the same server | Scanned deeds, photos, generated certificates |
 | Reports and certificates | Admin-editable logic-less Mustache templates rendered to PDF with OpenHTMLtoPDF; QR codes with ZXing | Tigrinya fonts embedded (Noto Sans Ethiopic) |
 | Notifications | `SmsGateway` port with pluggable adapters (HTTP bulk SMS provider; console adapter for dev) | Queued with retries |
 | Observability | OpenTelemetry (Java agent on the API; OTel browser SDK in the SPA) → OpenTelemetry Collector → VictoriaMetrics (metrics), VictoriaLogs (logs), VictoriaTraces (traces); vmalert for alert rules; Grafana for dashboards | One OTLP pipeline for all three signals; Spring Boot Actuator kept for health checks |
 | Build and quality | Maven 3.9 with Maven Wrapper (./mvnw), Spring Boot parent POM, JaCoCo coverage, JUnit 5, Testcontainers, ArchUnit + Modulith verification, Spotless, Checkstyle; frontend: ESLint, Prettier, Vitest, Playwright | CI on GitHub Actions or GitLab CI |
 | Runtime | Docker Compose on Ubuntu Server 24.04 LTS; Nginx reverse proxy with TLS | Single server, plus an off-site backup target |
+
+**Document storage changed from MinIO to SeaweedFS in M1** (ADR 0002, `docs/adr/0002-document-storage-seaweedfs-instead-of-minio.md`): by December 2026 MinIO's container images were no longer freely pullable from Docker Hub, quay.io or ghcr.io (subscription-gated or removed outright). SeaweedFS's S3 gateway is a drop-in replacement for every use in this document: same bucket model (`las-documents`, `las-certificates`, `las-imports`, Section 13.1), same S3 API surface for the `documents` module's client (Section 4).
 
 ## 3. Architecture overview
 
@@ -55,7 +57,7 @@ flowchart TB
   K[Keycloak<br/>OIDC, roles, MFA]
   API[Spring Boot API - Java 21<br/>15 Spring Modulith modules<br/>web / application / domain / infrastructure]
   G[GeoServer<br/>WMS, WMTS, WFS]
-  M[(MinIO<br/>scans, photos, certificates)]
+  M[(SeaweedFS<br/>scans, photos, certificates)]
   DB[(PostgreSQL 16 + PostGIS<br/>LADM schemas, hash-chained audit)]
   SMS[SMS gateway]
   NAT[National urban registry]
@@ -84,7 +86,7 @@ All traffic enters through Nginx. Only the API writes to PostgreSQL; GeoServer r
 - **Presentation** (React SPA) talks only to the REST API under `/api/v1`, and reads base maps from GeoServer through the same Nginx host.
 - **Application layer** (Spring controllers and application services) handles validation, authorisation and transactions. Controllers never touch repositories directly.
 - **Domain layer** (entities, value objects, domain services, state machines) holds the rules. It has no dependency on Spring Web or on infrastructure.
-- **Infrastructure layer** (JPA repositories, MinIO client, SMS adapters, PDF generation) implements ports defined by the domain (hexagonal style).
+- **Infrastructure layer** (JPA repositories, SeaweedFS S3 client, SMS adapters, PDF generation) implements ports defined by the domain (hexagonal style).
 - **Data layer:** PostgreSQL + PostGIS. GeoServer has a **read-only** database role and reads published views only.
 - **Inter-module communication** uses each module's public API package or domain events. Direct access to another module's internals fails the build (Spring Modulith verification).
 
@@ -100,7 +102,7 @@ The backend is split into fifteen Spring Modulith modules under `org.las`. Each 
 | `transactions` | Applications (transfer, inheritance, subdivision, mortgage, court order, correction), state machines, queues, service-time limits, public notice | `txn` | `ApplicationSubmitted`, `ApplicationApproved`, `TransactionRegistered`, `ApplicationRejected`, `ApplicationOverdue` | `PaymentConfirmed`, `ObjectionLodged` |
 | `adjudication` | Systematic registration campaigns, field data import from QField, claims, public display, objections | `adj` | `ClaimAccepted`, `ObjectionLodged`, `DisplayPeriodClosed` | — |
 | `fees` | Fee schedule, assessments, payment receipts (bank or mobile-money reference), lease schedules, arrears, property-tax rolls | `fees` | `FeeAssessed`, `PaymentConfirmed` | `ApplicationSubmitted`, `RightRegistered` |
-| `documents` | Upload, scanning metadata, storage in MinIO, linking documents to parcels and transactions, LADM *source* records | `doc` | `DocumentAttached` | — |
+| `documents` | Upload, scanning metadata, storage in SeaweedFS, linking documents to parcels and transactions, LADM *source* records | `doc` | `DocumentAttached` | — |
 | `certificates` | Holding certificates and certified extracts as PDF, QR verification codes, public verification endpoint | `cert` | `CertificateIssued`, `CertificateRevoked` | `TransactionRegistered` |
 | `notifications` | SMS queue, templates (Tigrinya / English), retries, delivery status | `notif` | — | `ApplicationSubmitted`, `ApplicationApproved`, `TransactionRegistered`, public-notice events |
 | `audit` | Append-only, hash-chained audit log of every state change; integrity verification job | `audit` | `AuditChainBroken` | All domain events + JPA entity listeners |
@@ -982,7 +984,7 @@ Existing paper certificates, lease agreements, maps, survey plans, court decisio
 **Pipeline**
 
 1. **Inventory.** Register every legacy source (register book, folder, spreadsheet, database) as a migration source, with an archive file number and QR label (`FILE-...`, Section 9.4).
-2. **Digitise and classify.** Scan the documents into MinIO and classify each one (certificate, lease, survey plan, court decision, allocation letter).
+2. **Digitise and classify.** Scan the documents into SeaweedFS and classify each one (certificate, lease, survey plan, court decision, allocation letter).
 3. **Extract.** Key in or import parcel and holder data into the staging schema `mig` (spreadsheet templates, CSV, or database extracts). Each staged record points to its source documents.
 4. **Import spatial data.** Load digitised maps or CAD/GIS files into staging geometries, marked with accuracy class LEGACY\_DIGITISED.
 5. **Detect duplicates and conflicts.** Automatic rules flag duplicate parcel numbers, the same parcel with different holders, the same person with different spellings or IDs, overlapping geometries, and areas that disagree with documents.
@@ -1087,7 +1089,7 @@ Production is one on-premise server running Docker Compose, with a second machin
 ### 12.3 Backup and recovery
 
 - **Database:** pgBackRest full backup weekly, differential daily, continuous WAL archiving. Retention: 4 weekly, 12 monthly.
-- **Documents:** MinIO bucket replication or nightly rclone sync.
+- **Documents:** SeaweedFS bucket replication or nightly rclone sync.
 - **Off-site:** encrypted nightly copy to a second site (regional bureau or a cloud bucket) whenever a link is available. The copy resumes automatically after outages.
 - **Restore test:** a full restore to a spare machine every quarter, recorded in the operations log.
 
@@ -1198,7 +1200,7 @@ The code base is a reusable product. Each town is a deployment with its own juri
 | PostgreSQL database and schemas | database `las`; schemas `party`, `cadastre`, `registry`, ... | — |
 | Keycloak realm and clients | realm `las`; clients `las-web`, `las-api`, `las-qms` | Users and role assignments per site |
 | GeoServer workspace and layers | `las`; `pub.parcels_current`, ... | Styles may be overridden in the configuration package |
-| MinIO buckets | `las-documents`, `las-certificates`, `las-imports` | — |
+| SeaweedFS buckets | `las-documents`, `las-certificates`, `las-imports` | — |
 | Frontend package | `las-web` | Logo, town name and colours from the jurisdiction profile |
 | Environment variables | `LAS_*` (for example `LAS_DB_URL`, `LAS_PUBLIC_BASE_URL`) | `.env` per site |
 | i18n keys | `las.*`; no town names in message texts | Town names inserted from the profile |
@@ -1241,7 +1243,7 @@ Build in ten milestones. Each milestone ends with working, tested software and i
 | --- | --- | --- | --- |
 | M1 | Skeleton and infrastructure | Maven project (Spring Boot parent POM, Maven Wrapper) with empty Modulith modules; React + Vite app; Docker Compose with nginx, api, db, keycloak, minio, geoserver, all under generic las-\* names; jurisdiction profile loaded from deployments/maichew; CI pipeline with the town-name guard | `docker compose up` starts all services; login through Keycloak reaches a blank dashboard; Modulith verify passes in CI |
 | M2 | Shared kernel and audit | Configuration module (settings register with versioning and two-person confirmation, module and service switches; Section 4.1); access module with Annex B v1.0 import, scoped and time-limited assignments, request–approve–grant flow, conflict checks and MFA attribute (Section 8); versioning helper, `ParcelId`, `Money`, Ethiopian date conversion, Problem Details handler; hash-chained `audit.event` with insert-only enforcement and nightly verification job | A setting change takes effect only after a different admin confirms it; a disabled module returns FEATURE\_DISABLED; assigning a prohibited role pair is refused and a conditional pair is flagged; an expired assignment stops working the next day; a Checker role cannot sign in without two-factor; tests prove that update/delete on audit fails and that a tampered row is detected |
-| M3 | Party and documents | Party CRUD (versioned), search, group parties; document upload to MinIO with checksum; `references` module with document numbers, QR tokens and printable labels; LADM source records | API and UI create and find parties; ID numbers and contacts are masked for Masked-level roles; a maker sees only parcels in their kebeles; uploaded file retrievable; SHA-256 stored |
+| M3 | Party and documents | Party CRUD (versioned), search, group parties; document upload to SeaweedFS with checksum; `references` module with document numbers, QR tokens and printable labels; LADM source records | API and UI create and find parties; ID numbers and contacts are masked for Masked-level roles; a maker sees only parcels in their kebeles; uploaded file retrievable; SHA-256 stored |
 | M4 | Cadastre and map | Spatial units with PostGIS, topology checks, history; separate status dimensions (Section 5.4); parcel lineage, lineage API and parcel dossier (Section 5.5); GeoServer provisioning of `pub` views; parcel explorer screen with OpenLayers | Overlapping parcel is rejected; a subdivision retires the parent, creates children with new IDs and lineage rows, and the area check passes; the dossier shows previous boundaries; map shows parcels over orthophoto; parcel panel loads in under 1.5 s on 20,000 test parcels |
 | M5 | Registry (RRR) | BA units, rights, restrictions, responsibilities, shares, holder roles; holding↔parcel link table and time-versioned holder links with exclusion constraints (Section 5.2); parcel history timeline | Shares must sum to 1; a partial share transfer keeps the outgoing holder's link in history; one holding can cover two parcels; joint spousal default enforced; history shows all versions |
 | M6 | Transactions and transfer workflow | Service catalogue, step library and state-machine generator (Section 6.6), with Transfer seeded as in Section 6.1; configuration snapshot at submission; work queues; maker–checker; multi-level approval policy engine and rule admin (Section 6.4); application-number reservation API, QMS webhook and scan-to-open at the counter (Section 9.4); public notice; objections; service-time limits and overdue job | Full transfer passes end to end; a new service assembled from library steps runs without code changes; saving a rights-changing service without verification or an approval chain is refused; changing the notice period does not affect applications already submitted; a user who took in, prepared or last edited a case cannot approve it; approval is refused while payment is unverified or a legal hold exists; objection puts the case ON\_HOLD; a second transfer on a parcel with an active exclusive claim is refused; of two racing registrations exactly one commits; a restriction added after verification fails registration with STALE\_REGISTRY\_STATE; a sale above the HIGH\_VALUE threshold needs a manager's approval after the supervisor's; a rule change takes effect only after a second manager confirms; a QMS-reserved number scanned at the counter opens a pre-filled draft, and the applicant, documents and receipt are all linked to it; overdue flagged |
@@ -1256,7 +1258,7 @@ Build in ten milestones. Each milestone ends with working, tested software and i
 # LAS Platform
 Read docs/system-design.md before any change. It is the source of truth.
 - Stack: Java 21, Spring Boot 3, Spring Modulith, Maven (wrapper ./mvnw); React 18 + TypeScript + Vite;
-  PostgreSQL 16 + PostGIS; GeoServer; Keycloak; MinIO; Docker Compose.
+  PostgreSQL 16 + PostGIS; GeoServer; Keycloak; SeaweedFS; Docker Compose.
 - Generic naming only: base package org.las, realm las, prefix LAS_. Never put a town name or code in code,
   schemas, seeds or tests; town values come from the jurisdiction profile (Section 13.1).
 - Follow the coding rules in Section 13 and the module boundaries in Section 4.

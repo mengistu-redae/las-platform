@@ -10,7 +10,7 @@ A generic Land Administration System platform. The first deployment is one town;
 ## Stack
 - Backend: Java 21, Spring Boot 3, Spring Modulith, Maven (wrapper `./mvnw`), Spring Data JPA + Hibernate Spatial, Flyway.
 - Frontend: React 18 + TypeScript + Vite, TanStack Query, Mantine, OpenLayers, i18next (Tigrinya, English).
-- Data and services: PostgreSQL 16 + PostGIS, GeoServer, Keycloak, MinIO, Docker Compose.
+- Data and services: PostgreSQL 16 + PostGIS, GeoServer, Keycloak, SeaweedFS (S3 gateway, replaces MinIO — ADR 0002), Docker Compose.
 - Observability: OpenTelemetry, then VictoriaMetrics, VictoriaLogs and VictoriaTraces, with Grafana.
 
 ## Non-negotiable rules

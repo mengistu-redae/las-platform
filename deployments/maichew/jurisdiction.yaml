@@ -1,0 +1,20 @@
+# Jurisdiction profile for the Maichew deployment (Section 13.1 of docs/system-design.md).
+# Loaded by the `configuration` module at startup. Changing it needs two people, like any
+# other setting, once M2 builds the settings register.
+jurisdiction:
+  code: MCW # used in reference and parcel numbers
+  name:
+    en: Maichew
+    ti: "ማይጫው"
+  region: Tigray
+  zone: Southern
+  publicBaseUrl: https://las.example.gov.et # QR codes and public verification links [OPEN]
+  crs: EPSG:20137 # [OPEN: confirm with EGII — Section 15, item 2]
+  timezone: Africa/Addis_Ababa
+  defaultCalendar: ETHIOPIAN
+  languages: [ti, en]
+  currency: ETB
+  logoAsset: logo.svg
+  contact:
+    phone: "" # [OPEN]
+    address: "" # [OPEN]

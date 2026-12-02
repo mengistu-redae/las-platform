@@ -1,0 +1,114 @@
+name: las
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: las-db
+    environment:
+      POSTGRES_DB: ${LAS_DB_NAME}
+      POSTGRES_USER: ${LAS_DB_USER}
+      POSTGRES_PASSWORD: ${LAS_DB_PASSWORD}
+    volumes:
+      - las-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${LAS_DB_USER} -d ${LAS_DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: las-keycloak
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: ${LAS_KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${LAS_KEYCLOAK_ADMIN_PASSWORD}
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./keycloak/realm-las.json:/opt/keycloak/data/import/realm-las.json:ro
+    ports:
+      - "${KEYCLOAK_HTTP_PORT:-8081}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && cat <&3 | grep -q 200"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  documents-store:
+    # S3-compatible document storage (ADR 0002: SeaweedFS, replacing MinIO).
+    image: chrislusf/seaweedfs:latest
+    container_name: las-documents-store
+    environment:
+      LAS_DOCSTORE_ACCESS_KEY: ${LAS_DOCSTORE_ACCESS_KEY}
+      LAS_DOCSTORE_SECRET_KEY: ${LAS_DOCSTORE_SECRET_KEY}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        mkdir -p /etc/seaweedfs
+        cat > /etc/seaweedfs/s3.json <<EOF
+        {"identities":[{"name":"las","credentials":[{"accessKey":"$$LAS_DOCSTORE_ACCESS_KEY","secretKey":"$$LAS_DOCSTORE_SECRET_KEY"}],"actions":["Admin","Read","Write"]}]}
+        EOF
+        weed server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json -s3.port=8333 -ip.bind=0.0.0.0
+    volumes:
+      - las-documents-store-data:/data
+    ports:
+      - "${DOCSTORE_S3_PORT:-8333}:8333"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 8333"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+
+  geoserver:
+    image: docker.osgeo.org/geoserver:2.26.0
+    container_name: las-geoserver
+    environment:
+      GEOSERVER_ADMIN_PASSWORD: ${LAS_GEOSERVER_ADMIN_PASSWORD}
+      GEOSERVER_DATA_DIR: /opt/geoserver_data
+    volumes:
+      - las-geoserver-data:/opt/geoserver_data
+    ports:
+      - "${GEOSERVER_HTTP_PORT:-8082}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:8080/geoserver/web/ | grep -q GeoServer"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+      start_period: 60s
+
+  api:
+    build:
+      context: ../backend
+    container_name: las-api
+    environment:
+      LAS_JURISDICTION_PROFILE_PATH: /deployments/${LAS_DEPLOYMENT}/jurisdiction.yaml
+    volumes:
+      - ../deployments/${LAS_DEPLOYMENT}/jurisdiction.yaml:/deployments/${LAS_DEPLOYMENT}/jurisdiction.yaml:ro
+    env_file:
+      - ../deployments/${LAS_DEPLOYMENT}/.env
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  nginx:
+    build:
+      context: ..
+      dockerfile: frontend/Dockerfile
+    container_name: las-nginx
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${NGINX_HTTP_PORT:-8080}:80"
+
+volumes:
+  las-db-data:
+  las-documents-store-data:
+  las-geoserver-data:

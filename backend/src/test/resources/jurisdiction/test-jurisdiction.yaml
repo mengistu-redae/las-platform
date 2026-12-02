@@ -1,0 +1,17 @@
+jurisdiction:
+  code: ZZZ
+  name:
+    en: Test Town
+    ti: "ፈተና ከተማ"
+  region: Test Region
+  zone: Test Zone
+  publicBaseUrl: https://las.example.test
+  crs: EPSG:4326
+  timezone: Africa/Addis_Ababa
+  defaultCalendar: ETHIOPIAN
+  languages: [ti, en]
+  currency: ETB
+  logoAsset: logo.svg
+  contact:
+    phone: "+000000000"
+    address: Test address

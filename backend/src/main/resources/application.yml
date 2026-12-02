@@ -1,0 +1,12 @@
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+las:
+  jurisdiction:
+    profile-path: ${LAS_JURISDICTION_PROFILE_PATH:}
