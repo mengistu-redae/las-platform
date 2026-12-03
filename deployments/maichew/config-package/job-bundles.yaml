@@ -1,0 +1,187 @@
+# Job bundles for the Maichew deployment (Annex B v1.0, Job Bundles sheet).
+# Deployment-specific config-package data (Section 13.1) — loaded by JobBundleImporter.
+bundles:
+  - jobTitle: "Front Desk Officer"
+    defaultScope: OFFICE
+    roles:
+      - FO_Intake_User
+      - FO_Status_Inquiry
+      - CAD_Map_Viewer
+  - jobTitle: "Surveyor"
+    defaultScope: KEBELE
+    roles:
+      - CAD_Survey_User
+      - CAD_Field_Adjudicator
+      - CAD_Map_Viewer
+      - DOC_Archive_Viewer
+  - jobTitle: "Cadastre Team Leader"
+    defaultScope: CITY
+    roles:
+      - CAD_Survey_Approver
+      - CAD_Map_Viewer
+      - RPT_Operational
+  - jobTitle: "GIS Officer"
+    defaultScope: CITY
+    roles:
+      - CAD_Reference_Admin
+      - CAD_Map_Viewer
+  - jobTitle: "Registration Officer"
+    defaultScope: KEBELE
+    roles:
+      - REG_FirstReg_User
+      - REG_Transfer_User
+      - REG_Mutation_User
+      - REG_Encumbrance_User
+      - REG_Correction_User
+      - REG_Registry_Viewer
+      - DOC_Archive_Viewer
+      - CAD_Map_Viewer
+  - jobTitle: "Registrar"
+    defaultScope: CITY
+    roles:
+      - REG_FirstReg_Approver
+      - REG_Transfer_Approver
+      - REG_Mutation_Approver
+      - REG_Encumbrance_Approver
+      - REG_Correction_Approver
+      - REG_Registry_Viewer
+      - DOC_Archive_Viewer
+      - RPT_Operational
+  - jobTitle: "Certificate Officer"
+    defaultScope: CITY
+    roles:
+      - REG_Certificate_Issuer
+      - REG_Registry_Viewer
+  - jobTitle: "Records Custodian"
+    defaultScope: CITY
+    roles:
+      - REG_Certificate_Custodian
+  - jobTitle: "Archive Officer"
+    defaultScope: BATCH
+    roles:
+      - DOC_Scan_User
+      - DOC_Archive_Viewer
+  - jobTitle: "Senior Archive Officer"
+    defaultScope: BATCH
+    roles:
+      - DOC_Migration_Verifier
+      - DOC_Archive_Viewer
+  - jobTitle: "Land Bank Officer"
+    defaultScope: CITY
+    roles:
+      - LEASE_LandBank_User
+      - CAD_Map_Viewer
+  - jobTitle: "Land Development Team Leader"
+    defaultScope: CITY
+    roles:
+      - LEASE_LandBank_Approver
+      - RPT_Operational
+  - jobTitle: "Lease Officer"
+    defaultScope: CITY
+    roles:
+      - LEASE_Allocation_User
+      - LEASE_Contract_User
+      - LEASE_Compliance_User
+      - CAD_Map_Viewer
+  - jobTitle: "Lease Team Leader"
+    defaultScope: CITY
+    roles:
+      - LEASE_Contract_Approver
+      - RPT_Operational
+  - jobTitle: "Tender Committee Member"
+    defaultScope: CITY
+    roles:
+      - LEASE_Tender_Committee
+  - jobTitle: "Valuation Expert"
+    defaultScope: CITY
+    roles:
+      - LEASE_Valuation_User
+      - CAD_Map_Viewer
+  - jobTitle: "Urban Planner"
+    defaultScope: CITY
+    roles:
+      - PLAN_Compliance_Reviewer
+      - CAD_Map_Viewer
+  - jobTitle: "Revenue Officer"
+    defaultScope: CITY
+    roles:
+      - REV_Assessment_User
+      - REV_Waiver_User
+      - REV_Report
+  - jobTitle: "Finance Officer"
+    defaultScope: CITY
+    roles:
+      - REV_Payment_Verifier
+      - REV_Report
+  - jobTitle: "Finance Head"
+    defaultScope: CITY
+    roles:
+      - REV_Tariff_Admin
+      - REV_Report
+      - RPT_Operational
+  - jobTitle: "Legal Officer"
+    defaultScope: CITY
+    roles:
+      - DISP_Case_User
+      - REG_Registry_Viewer
+      - DOC_Archive_Viewer
+  - jobTitle: "Head Legal Officer"
+    defaultScope: CITY
+    roles:
+      - DISP_Hold_Approver
+      - REG_Registry_Viewer
+  - jobTitle: "Grievance Officer"
+    defaultScope: CITY
+    roles:
+      - DISP_Grievance_User
+  - jobTitle: "Office Head"
+    defaultScope: CITY
+    roles:
+      - REG_Void
+      - LEASE_Allocation_Approver
+      - LEASE_Valuation_Approver
+      - REV_Waiver_Approver
+      - REV_Tariff_Approver
+      - SYS_Access_Approver
+      - RPT_Management
+  - jobTitle: "Internal Auditor"
+    defaultScope: CITY
+    roles:
+      - AUD_Auditor_ReadOnly
+      - AUD_AuditLog_Viewer
+  - jobTitle: "Ethics & Anti-Corruption Officer"
+    defaultScope: CITY
+    roles:
+      - AUD_Ethics_Viewer
+      - AUD_AuditLog_Viewer
+  - jobTitle: "ICT Officer"
+    defaultScope: CITY
+    roles:
+      - SYS_User_Admin
+      - SYS_Config_Admin
+  - jobTitle: "ICT Security Officer"
+    defaultScope: CITY
+    roles:
+      - SYS_Security_Admin
+  - jobTitle: "Data Manager"
+    defaultScope: CITY
+    roles:
+      - RPT_Data_Export
+      - RPT_Management
+  - jobTitle: "City Management"
+    defaultScope: CITY
+    roles:
+      - RPT_Management
+  - jobTitle: "Bank staff (external)"
+    defaultScope: CONSENT
+    roles:
+      - EXT_Bank_Viewer
+  - jobTitle: "Court (external)"
+    defaultScope: CASE
+    roles:
+      - EXT_Court_Viewer
+  - jobTitle: "Citizen (portal)"
+    defaultScope: OWN
+    roles:
+      - PUB_Citizen
+      - PUB_Public_Search

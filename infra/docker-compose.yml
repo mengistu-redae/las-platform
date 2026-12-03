@@ -83,12 +83,26 @@ services:
     container_name: las-api
     environment:
       LAS_JURISDICTION_PROFILE_PATH: /deployments/${LAS_DEPLOYMENT}/jurisdiction.yaml
+      LAS_CONFIG_PACKAGE_PATH: /deployments/${LAS_DEPLOYMENT}/config-package
+      LAS_DB_HOST: db
+      LAS_DB_PORT: "5432"
+      LAS_DB_NAME: ${LAS_DB_NAME}
+      LAS_DB_USER: ${LAS_DB_USER}
+      LAS_DB_PASSWORD: ${LAS_DB_PASSWORD}
+      LAS_KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/las
+      LAS_KEYCLOAK_ADMIN_SERVER_URL: http://keycloak:8080
+      LAS_KEYCLOAK_REALM: las
+      LAS_KEYCLOAK_API_CLIENT_ID: las-api
+      LAS_KEYCLOAK_API_CLIENT_SECRET: ${LAS_KEYCLOAK_API_CLIENT_SECRET}
     volumes:
       - ../deployments/${LAS_DEPLOYMENT}/jurisdiction.yaml:/deployments/${LAS_DEPLOYMENT}/jurisdiction.yaml:ro
+      - ../deployments/${LAS_DEPLOYMENT}/config-package:/deployments/${LAS_DEPLOYMENT}/config-package:ro
     env_file:
       - ../deployments/${LAS_DEPLOYMENT}/.env
     depends_on:
       db:
+        condition: service_healthy
+      keycloak:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O- http://localhost:8080/actuator/health | grep -q UP"]

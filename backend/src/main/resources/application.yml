@@ -7,6 +7,30 @@ management:
       exposure:
         include: health
 
+spring:
+  datasource:
+    url: jdbc:postgresql://${LAS_DB_HOST:localhost}:${LAS_DB_PORT:5432}/${LAS_DB_NAME:las}
+    username: ${LAS_DB_USER:las}
+    password: ${LAS_DB_PASSWORD:las}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    locations: classpath:db/migration/shared,classpath:db/migration/configuration,classpath:db/migration/access,classpath:db/migration/audit
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${LAS_KEYCLOAK_ISSUER_URI:http://localhost:8081/realms/las}
+
 las:
   jurisdiction:
     profile-path: ${LAS_JURISDICTION_PROFILE_PATH:}
+  config-package-path: ${LAS_CONFIG_PACKAGE_PATH:}
+  keycloak:
+    admin:
+      server-url: ${LAS_KEYCLOAK_ADMIN_SERVER_URL:http://localhost:8081}
+      realm: ${LAS_KEYCLOAK_REALM:las}
+      client-id: ${LAS_KEYCLOAK_API_CLIENT_ID:las-api}
+      client-secret: ${LAS_KEYCLOAK_API_CLIENT_SECRET:}
