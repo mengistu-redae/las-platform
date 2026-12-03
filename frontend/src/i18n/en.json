@@ -2,5 +2,22 @@
   "dashboard": {
     "title": "Dashboard",
     "loadingProfile": "Loading…"
+  },
+  "parties": {
+    "title": "Parties",
+    "searchPlaceholder": "Search by name or ID number",
+    "newParty": "New party",
+    "name": "Name",
+    "idNumber": "ID number",
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Address",
+    "partyType": "Type",
+    "partyTypeNaturalPerson": "Natural person",
+    "partyTypeGroup": "Group",
+    "partyTypeNonNatural": "Company / public body",
+    "save": "Save",
+    "noResults": "No parties found",
+    "hiddenField": "Hidden for your role"
   }
 }

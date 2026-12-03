@@ -1,4 +1,4 @@
-package org.las.shared.infrastructure;
+package org.las.shared.api;
 
 import java.util.function.Consumer;
 import org.springframework.stereotype.Component;

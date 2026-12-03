@@ -17,12 +17,7 @@ spring:
       ddl-auto: validate
     open-in-view: false
   flyway:
-    locations: classpath:db/migration/shared,classpath:db/migration/configuration,classpath:db/migration/access,classpath:db/migration/audit
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          issuer-uri: ${LAS_KEYCLOAK_ISSUER_URI:http://localhost:8081/realms/las}
+    locations: classpath:db/migration/shared,classpath:db/migration/configuration,classpath:db/migration/access,classpath:db/migration/audit,classpath:db/migration/references,classpath:db/migration/documents,classpath:db/migration/party
 
 las:
   jurisdiction:
@@ -34,3 +29,20 @@ las:
       realm: ${LAS_KEYCLOAK_REALM:las}
       client-id: ${LAS_KEYCLOAK_API_CLIENT_ID:las-api}
       client-secret: ${LAS_KEYCLOAK_API_CLIENT_SECRET:}
+    resource-server:
+      # Must match the `iss` claim Keycloak stamps into tokens, i.e. the address the
+      # *browser* used to authenticate — not necessarily reachable from this process.
+      issuer-uri: ${LAS_KEYCLOAK_ISSUER_URI:http://localhost:8081/realms/las}
+      # Where this process actually fetches the signing keys from — inside Docker this
+      # is the internal service address, which differs from the browser-facing issuer-uri.
+      jwk-set-uri: ${LAS_KEYCLOAK_JWK_SET_URI:http://localhost:8081/realms/las/protocol/openid-connect/certs}
+  references:
+    public-base-url: ${LAS_PUBLIC_BASE_URL:}
+    qr-signing-key: ${LAS_QR_SIGNING_KEY:dev-only-qr-signing-key-change-me}
+  documents:
+    bucket: ${LAS_DOCSTORE_BUCKET:las-documents}
+    s3:
+      endpoint: ${LAS_DOCSTORE_ENDPOINT:http://localhost:8333}
+      access-key: ${LAS_DOCSTORE_ACCESS_KEY:las}
+      secret-key: ${LAS_DOCSTORE_SECRET_KEY:dev-only-not-for-production}
+      region: us-east-1

@@ -2,5 +2,22 @@
   "dashboard": {
     "title": "ዳሽቦርድ",
     "loadingProfile": "ይጽዓን ኣሎ…"
+  },
+  "parties": {
+    "title": "ኣካላት",
+    "searchPlaceholder": "ብስም ወይ ቁጽሪ መንነት ድለ",
+    "newParty": "ሓድሽ ኣካል",
+    "name": "ስም",
+    "idNumber": "ቁጽሪ መንነት",
+    "phone": "ቴሌፎን",
+    "email": "ኢመይል",
+    "address": "ኣድራሻ",
+    "partyType": "ዓይነት",
+    "partyTypeNaturalPerson": "ተፈጥሮኣዊ ሰብ",
+    "partyTypeGroup": "ጉጅለ",
+    "partyTypeNonNatural": "ትካል",
+    "save": "ኣቐምጥ",
+    "noResults": "ኣካል ኣይተረኽበን",
+    "hiddenField": "ንስልጣንካ ዝተሓብአ"
   }
 }

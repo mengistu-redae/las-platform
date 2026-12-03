@@ -57,4 +57,8 @@ public class Role {
   public String roleType() {
     return roleType;
   }
+
+  public String personalDataLevel() {
+    return personalDataLevel;
+  }
 }
