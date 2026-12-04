@@ -60,12 +60,20 @@ public class AssignmentService {
       String bundleCode,
       String roleCode,
       String scopeType,
+      List<String> scopeValues,
       LocalDate validFrom,
       LocalDate validTo,
       String requestedBy) {
     Assignment assignment =
         new Assignment(
-            employeeId, bundleCode, roleCode, scopeType, validFrom, validTo, requestedBy);
+            employeeId,
+            bundleCode,
+            roleCode,
+            scopeType,
+            scopeValues,
+            validFrom,
+            validTo,
+            requestedBy);
     assignments.save(assignment);
 
     auditRecorder.record(

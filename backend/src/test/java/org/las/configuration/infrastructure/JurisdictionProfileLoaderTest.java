@@ -6,6 +6,7 @@ import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import org.junit.jupiter.api.Test;
+import org.las.configuration.api.JurisdictionProfile;
 
 class JurisdictionProfileLoaderTest {
 
@@ -13,10 +14,11 @@ class JurisdictionProfileLoaderTest {
   void loadsProfileFromYamlFile() throws URISyntaxException {
     JurisdictionProfileLoader loader = new JurisdictionProfileLoader(fixturePath());
 
-    JurisdictionProfile profile = loader.load().orElseThrow();
+    JurisdictionProfile profile = loader.current().orElseThrow();
 
     assertThat(profile.code()).isEqualTo("ZZZ");
     assertThat(profile.nameEn()).isEqualTo("Test Town");
+    assertThat(profile.crs()).isEqualTo("EPSG:4326");
     assertThat(profile.languages()).containsExactly("ti", "en");
     assertThat(profile.currency()).isEqualTo("ETB");
   }
@@ -25,14 +27,14 @@ class JurisdictionProfileLoaderTest {
   void returnsEmptyWhenPathIsNotConfigured() {
     JurisdictionProfileLoader loader = new JurisdictionProfileLoader("");
 
-    assertThat(loader.load()).isEmpty();
+    assertThat(loader.current()).isEmpty();
   }
 
   @Test
   void returnsEmptyWhenFileDoesNotExist() {
     JurisdictionProfileLoader loader = new JurisdictionProfileLoader("/no/such/file.yaml");
 
-    assertThat(loader.load()).isEmpty();
+    assertThat(loader.current()).isEmpty();
   }
 
   private String fixturePath() throws URISyntaxException {

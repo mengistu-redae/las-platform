@@ -1,6 +1,6 @@
 package org.las.configuration.web;
 
-import org.las.configuration.infrastructure.JurisdictionProfile;
+import org.las.configuration.api.JurisdictionProfile;
 import org.las.configuration.infrastructure.JurisdictionProfileLoader;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +22,9 @@ public class JurisdictionProfileController {
 
   @GetMapping("/api/v1/jurisdiction-profile")
   public ResponseEntity<JurisdictionProfile> get() {
-    return loader.load().map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    return loader
+        .current()
+        .map(ResponseEntity::ok)
+        .orElseGet(() -> ResponseEntity.notFound().build());
   }
 }

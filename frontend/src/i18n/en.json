@@ -19,5 +19,18 @@
     "save": "Save",
     "noResults": "No parties found",
     "hiddenField": "Hidden for your role"
+  },
+  "parcels": {
+    "title": "Parcels",
+    "searchPlaceholder": "Search by parcel number",
+    "kebelePlaceholder": "Kebele",
+    "localParcelNo": "Parcel no.",
+    "kebeleCode": "Kebele",
+    "lifecycleStatus": "Status",
+    "areaM2": "Area (m2)",
+    "dossier": {
+      "title": "Boundary history",
+      "lineageTitle": "Subdivision / consolidation history"
+    }
   }
 }

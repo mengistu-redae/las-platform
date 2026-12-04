@@ -27,6 +27,7 @@ public class AssignmentController {
       String bundleCode,
       String roleCode,
       @NotBlank String scopeType,
+      java.util.List<String> scopeValues,
       @NotNull LocalDate validFrom,
       LocalDate validTo,
       @NotBlank String requestedBy) {}
@@ -43,6 +44,7 @@ public class AssignmentController {
             body.bundleCode(),
             body.roleCode(),
             body.scopeType(),
+            body.scopeValues(),
             body.validFrom(),
             body.validTo(),
             body.requestedBy()));

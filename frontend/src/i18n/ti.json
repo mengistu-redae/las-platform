@@ -19,5 +19,18 @@
     "save": "ኣቐምጥ",
     "noResults": "ኣካል ኣይተረኽበን",
     "hiddenField": "ንስልጣንካ ዝተሓብአ"
+  },
+  "parcels": {
+    "title": "ቦታታት",
+    "searchPlaceholder": "ብቁጽሪ ቦታ ድለ",
+    "kebelePlaceholder": "ቀበሌ",
+    "localParcelNo": "ቁጽሪ ቦታ",
+    "kebeleCode": "ቀበሌ",
+    "lifecycleStatus": "ኵነታት",
+    "areaM2": "ስፍሓት (m2)",
+    "dossier": {
+      "title": "ታሪኽ ዶብ",
+      "lineageTitle": "ታሪኽ ምምቕቓል / ምጥርናፍ"
+    }
   }
 }

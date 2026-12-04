@@ -17,6 +17,9 @@ export function DashboardPage() {
             <Anchor component={Link} to="/parties" size="sm">
               {t('parties.title')}
             </Anchor>
+            <Anchor component={Link} to="/parcels" size="sm">
+              {t('parcels.title')}
+            </Anchor>
           </Group>
           <Text size="sm" c="dimmed">
             {isLoading ? t('dashboard.loadingProfile') : profile?.nameEn ?? ''}

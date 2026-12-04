@@ -1,4 +1,4 @@
-package org.las.configuration.infrastructure;
+package org.las.configuration.api;
 
 import java.util.List;
 
@@ -14,6 +14,7 @@ public record JurisdictionProfile(
     String region,
     String zone,
     String publicBaseUrl,
+    String crs,
     String timezone,
     String defaultCalendar,
     List<String> languages,

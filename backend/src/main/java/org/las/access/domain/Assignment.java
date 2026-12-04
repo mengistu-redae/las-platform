@@ -7,7 +7,10 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /** The operational request→approve→grant register (Section 8.5 of docs/system-design.md). */
 @Entity
@@ -30,6 +33,10 @@ public class Assignment {
 
   @Column(name = "scope_type", nullable = false)
   private String scopeType;
+
+  @JdbcTypeCode(SqlTypes.ARRAY)
+  @Column(name = "scope_values")
+  private String[] scopeValues;
 
   @Column(name = "valid_from", nullable = false)
   private LocalDate validFrom;
@@ -63,6 +70,7 @@ public class Assignment {
       String bundleCode,
       String roleCode,
       String scopeType,
+      List<String> scopeValues,
       LocalDate validFrom,
       LocalDate validTo,
       String requestedBy) {
@@ -71,6 +79,7 @@ public class Assignment {
     this.bundleCode = bundleCode;
     this.roleCode = roleCode;
     this.scopeType = scopeType;
+    this.scopeValues = scopeValues == null ? null : scopeValues.toArray(new String[0]);
     this.validFrom = validFrom;
     this.validTo = validTo;
     this.requestedBy = requestedBy;
@@ -117,6 +126,14 @@ public class Assignment {
 
   public String roleCode() {
     return roleCode;
+  }
+
+  public String scopeType() {
+    return scopeType;
+  }
+
+  public List<String> scopeValues() {
+    return scopeValues == null ? List.of() : List.of(scopeValues);
   }
 
   public AssignmentStatus status() {

@@ -66,9 +66,11 @@ class AssignmentServiceTest {
   @Test
   void approvingAProhibitedPairIsRefused() {
     Assignment existing =
-        new Assignment("E1", null, "REG_Transfer_User", "KEBELE", LocalDate.now(), null, "mgr1");
+        new Assignment(
+            "E1", null, "REG_Transfer_User", "KEBELE", null, LocalDate.now(), null, "mgr1");
     Assignment candidate =
-        new Assignment("E1", null, "REG_Transfer_Approver", "CITY", LocalDate.now(), null, "mgr1");
+        new Assignment(
+            "E1", null, "REG_Transfer_Approver", "CITY", null, LocalDate.now(), null, "mgr1");
 
     when(assignments.findById(candidate.id())).thenReturn(Optional.of(candidate));
     when(assignments.findByEmployeeIdAndStatus("E1", AssignmentStatus.ACTIVE))
@@ -92,9 +94,10 @@ class AssignmentServiceTest {
   @Test
   void approvingAConditionalPairIsAllowedButFlagged() {
     Assignment existing =
-        new Assignment("E2", null, "FO_Intake_User", "OFFICE", LocalDate.now(), null, "mgr1");
+        new Assignment("E2", null, "FO_Intake_User", "OFFICE", null, LocalDate.now(), null, "mgr1");
     Assignment candidate =
-        new Assignment("E2", null, "REG_Transfer_Approver", "CITY", LocalDate.now(), null, "mgr1");
+        new Assignment(
+            "E2", null, "REG_Transfer_Approver", "CITY", null, LocalDate.now(), null, "mgr1");
 
     when(assignments.findById(candidate.id())).thenReturn(Optional.of(candidate));
     when(assignments.findByEmployeeIdAndStatus("E2", AssignmentStatus.ACTIVE))
@@ -120,7 +123,8 @@ class AssignmentServiceTest {
   @Test
   void approvalBySameUserWhoRequestedIsRejected() {
     Assignment candidate =
-        new Assignment("E3", null, "CAD_Map_Viewer", "CITY", LocalDate.now(), null, "same-user");
+        new Assignment(
+            "E3", null, "CAD_Map_Viewer", "CITY", null, LocalDate.now(), null, "same-user");
     when(assignments.findById(candidate.id())).thenReturn(Optional.of(candidate));
     when(assignments.findByEmployeeIdAndStatus(any(), any())).thenReturn(List.of());
 
@@ -131,7 +135,8 @@ class AssignmentServiceTest {
   @Test
   void grantingACheckerRoleRequiresMfa() {
     Assignment candidate =
-        new Assignment("E4", null, "REG_Transfer_Approver", "CITY", LocalDate.now(), null, "mgr1");
+        new Assignment(
+            "E4", null, "REG_Transfer_Approver", "CITY", null, LocalDate.now(), null, "mgr1");
     when(assignments.findById(candidate.id())).thenReturn(Optional.of(candidate));
     when(keycloak.ensureUserEnabled("jdoe")).thenReturn("kc-user-id-1");
     when(assignments.findByUserIdAndStatus("kc-user-id-1", AssignmentStatus.ACTIVE))
@@ -146,7 +151,8 @@ class AssignmentServiceTest {
   @Test
   void grantingAMakerOnlyRoleDoesNotRequireMfa() {
     Assignment candidate =
-        new Assignment("E5", null, "REG_Transfer_User", "KEBELE", LocalDate.now(), null, "mgr1");
+        new Assignment(
+            "E5", null, "REG_Transfer_User", "KEBELE", null, LocalDate.now(), null, "mgr1");
     when(assignments.findById(candidate.id())).thenReturn(Optional.of(candidate));
     when(keycloak.ensureUserEnabled("jsmith")).thenReturn("kc-user-id-2");
     when(assignments.findByUserIdAndStatus("kc-user-id-2", AssignmentStatus.ACTIVE))
@@ -166,6 +172,7 @@ class AssignmentServiceTest {
             null,
             "REG_Transfer_Approver",
             "CITY",
+            null,
             LocalDate.now().minusYears(1),
             LocalDate.now().minusDays(1),
             "mgr1");

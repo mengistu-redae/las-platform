@@ -1,8 +1,12 @@
 package org.las.access.application;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.las.access.api.ScopeResolver;
+import org.las.access.domain.Assignment;
 import org.las.access.domain.AssignmentStatus;
 import org.las.access.infrastructure.AssignmentRepository;
 import org.las.access.infrastructure.RolePermissionRepository;
@@ -13,7 +17,9 @@ import org.springframework.stereotype.Service;
  * {@code access} module). Used by {@code @RequiresPermission}.
  */
 @Service
-public class PermissionResolutionService {
+public class PermissionResolutionService implements ScopeResolver {
+
+  private static final String KEBELE_SCOPE = "KEBELE";
 
   private final AssignmentRepository assignments;
   private final RoleExpansionService roleExpansion;
@@ -40,5 +46,29 @@ public class PermissionResolutionService {
       return false;
     }
     return !rolePermissions.findMatching(List.copyOf(roleCodes), object, action).isEmpty();
+  }
+
+  @Override
+  public Optional<Set<String>> kebeleScopeFor(String userId, String object, String action) {
+    if (userId == null) {
+      return Optional.of(Set.of());
+    }
+    Set<String> kebeles = new HashSet<>();
+    boolean anyGrant = false;
+    for (Assignment assignment :
+        assignments.findByUserIdAndStatus(userId, AssignmentStatus.ACTIVE)) {
+      List<String> roleCodes = roleExpansion.roleCodesOf(assignment);
+      if (roleCodes.isEmpty()
+          || rolePermissions.findMatching(roleCodes, object, action).isEmpty()) {
+        continue;
+      }
+      anyGrant = true;
+      if (KEBELE_SCOPE.equals(assignment.scopeType())) {
+        kebeles.addAll(assignment.scopeValues());
+      } else {
+        return Optional.empty();
+      }
+    }
+    return anyGrant ? Optional.of(kebeles) : Optional.of(Set.of());
   }
 }

@@ -77,6 +77,27 @@ services:
       retries: 15
       start_period: 60s
 
+  geoserver-init:
+    image: curlimages/curl:8.11.0
+    container_name: las-geoserver-init
+    entrypoint: ["sh", "/geoserver-provisioning/provision.sh"]
+    environment:
+      LAS_GEOSERVER_URL: http://geoserver:8080/geoserver
+      LAS_GEOSERVER_ADMIN_PASSWORD: ${LAS_GEOSERVER_ADMIN_PASSWORD}
+      LAS_DB_HOST: db
+      LAS_DB_PORT: "5432"
+      LAS_DB_NAME: ${LAS_DB_NAME}
+      LAS_DB_USER: ${LAS_DB_USER}
+      LAS_DB_PASSWORD: ${LAS_DB_PASSWORD}
+    volumes:
+      - ./geoserver:/geoserver-provisioning:ro
+    depends_on:
+      geoserver:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    restart: "no"
+
   api:
     build:
       context: ../backend

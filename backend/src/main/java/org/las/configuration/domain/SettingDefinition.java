@@ -81,4 +81,8 @@ public class SettingDefinition {
   public boolean legalReferenceRequired() {
     return legalReferenceRequired;
   }
+
+  public String defaultValue() {
+    return defaultValue;
+  }
 }
