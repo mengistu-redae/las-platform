@@ -17,7 +17,7 @@ spring:
       ddl-auto: validate
     open-in-view: false
   flyway:
-    locations: classpath:db/migration/shared,classpath:db/migration/configuration,classpath:db/migration/access,classpath:db/migration/audit,classpath:db/migration/references,classpath:db/migration/documents,classpath:db/migration/party,classpath:db/migration/cadastre
+    locations: classpath:db/migration/shared,classpath:db/migration/configuration,classpath:db/migration/access,classpath:db/migration/audit,classpath:db/migration/references,classpath:db/migration/documents,classpath:db/migration/party,classpath:db/migration/cadastre,classpath:db/migration/registry
 
 las:
   jurisdiction:

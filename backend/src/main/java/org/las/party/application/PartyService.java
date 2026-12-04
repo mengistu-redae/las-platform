@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.UUID;
 import org.las.audit.api.AuditRecorder;
+import org.las.party.api.PartyRelationships;
 import org.las.party.domain.GroupMember;
 import org.las.party.domain.Party;
 import org.las.party.infrastructure.GroupMemberRepository;
@@ -14,7 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Party CRUD, versioned (Section 5.1 / 5.3 of docs/system-design.md). */
 @Service
-public class PartyService {
+public class PartyService implements PartyRelationships {
+
+  private static final String SPOUSE = "SPOUSE";
 
   private final PartyRepository parties;
   private final GroupMemberRepository groupMembers;
@@ -100,6 +103,23 @@ public class PartyService {
     return parties
         .findByIdAndValidToIsNull(id)
         .orElseThrow(() -> new IllegalArgumentException("Unknown party"));
+  }
+
+  @Override
+  public List<UUID> spousesOf(UUID partyId) {
+    return groupMembers
+        .findByMemberPartyIdAndRelationshipTypeAndValidToIsNull(partyId, SPOUSE)
+        .stream()
+        .flatMap(
+            membership ->
+                groupMembers
+                    .findByGroupPartyIdAndRelationshipTypeAndValidToIsNull(
+                        membership.groupPartyId(), SPOUSE)
+                    .stream())
+        .map(GroupMember::memberPartyId)
+        .filter(id -> !id.equals(partyId))
+        .distinct()
+        .toList();
   }
 
   @Transactional
